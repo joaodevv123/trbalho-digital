@@ -1,29 +1,48 @@
 main:
+    #poe o inicio do vetor em s0
     addi $s0,$zero,0x10010000
-    addi $s1, $zero, 18
+    
+    li $t0,12
+    sw $t0, 0($s0)
+    li $t0,23
+    sw $t0, 4($s0)
+    li $t0,-7
+    sw $t0, 8($s0)
+    li $t0,81
+    sw $t0, 12($s0)
+    li $t0,2
+    sw $t0, 16($s0)
+    li $t0,3
+    sw $t0, 20($s0)
+    
+    #em s1 fica o numero de elementos
+    addi $s1, $zero, 6
     add $a0, $zero, $s0
     add $a1,$zero,$s1
-    jal criar_vetor
+    #jal criar_vetor
 
     add $a0,$s0,$zero
     add $a1,$zero,$zero
-    add $t0, $s1, -1
-    add $a2,$zero,$t0
-    jal mergesort 
+    #poe numero de elementos -1 em a2
+    addi $a2,$s1,-1
+    jal mergesort
+    
     li $v0,10
     syscall
 
+#void cria_vetor(vetor, tamanho)
+#aloca o vetor preenchendo com n, n-1, ... 1
 criar_vetor:    
-    add $v0,$a0,$zero
     loop_cria_vetor:
-    sw $a1,0($a0)
-    addi $a0,$a0,4
-    addi $a1,$a1,-1
-    beq $a1,$zero,fim_cria_vetor
-    j loop_cria_vetor
+    	sw $a1,0($a0)
+    	addi $a0,$a0,4
+    	addi $a1,$a1,-1
+    	beq $a1,$zero,fim_cria_vetor
+    	j loop_cria_vetor
     fim_cria_vetor:
     jr $ra
 
+#void mergesort(vetor, indice da esquerda, indice da direita)
 mergesort:
     # b0 
     sw $fp,-4($sp)
@@ -69,7 +88,7 @@ mergesort:
     
     jr $ra
 
-#a0 = vetor,a1=esquerda,a2 = meio,a3 = direita
+#void merge(vetor, esquerda, meio, direita)
 merge:
     #t0 = esquerda(i)
     add $t0,$a1,$zero
@@ -79,26 +98,32 @@ merge:
     loopmerge:
         bgt $t0,$a2,fim
         bgt $t1,$a3,fim
+            #aritmetica pra somar aos endereços
             sll $t0,$t0,2
             sll $t1,$t1,2
+            #t2 = &v[i], t3 = &v[j]
             add $t2,$a0,$t0
             add $t3,$a0,$t1
             #t2 = v[i]
             lw $t2,0($t2)
             #t3 = v[j]
             lw $t3,0($t3)
+            #depois de somar, desfaz e preserva o indice
             srl $t0,$t0,2
             srl $t1,$t1,2
-
+	
             bgt $t2,$t3,else
             addi $t0,$t0,1
             j loopmerge
         else:
+            #k = j
             add $t4,$t1,$zero
             loop2:
                 ble $t4,$t0,fimloop2
                 sll $t4,$t4,2
+                #t5 = &v[k]
                 add $t5,$a0,$t4
+                #swap v[k] e v[k-1]
                 lw $t6,0($t5)
                 lw $t7,-4($t5)
                 sw $t6,-4($t5)
